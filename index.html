@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a1a2e">
+    <title>Calculadora de Preço de Joias PRO</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #d4af37;
+            --primary-dark: #b8960c;
+            --secondary: #c0c0c0;
+            --dark: #1a1a2e;
+            --darker: #16162a;
+            --card: #252545;
+            --text: #ffffff;
+            --text-muted: #a0a0b0;
+            --text-preview: #6b6b8a;
+            --success: #00d084;
+            --danger: #ff4757;
+            --warning: #ffa502;
+            --info: #3498db;
+            --border: #3a3a5a;
+            --input-bg: #1e1e35;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--darker) 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 25px 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(212, 175, 55, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            letter-spacing: 0.5px;
+        }
+
+        .header p {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .nav-tab {
+            flex: 1;
+            min-width: 100px;
+            padding: 12px 16px;
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-color: var(--primary);
+            color: var(--dark);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .card-icon {
+            font-size: 1.5rem;
+            margin-right: 12px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--input-bg);
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-prefix {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .input-prefix + input {
+            padding-left: 42px;
+        }
+
+        .input-suffix {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* Preview Text - Estilo discreto */
+        .preview-text {
+            font-size: 0.8rem;
+            color: var(--text-preview);
+            margin-top: 6px;
+            font-weight: 400;
+            min-height: 18px;
+            line-height: 1.4;
+        }
+
+        .preview-text.total {
+            color: var(--success);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Radio Group */
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 10px 15px;
+            background: var(--input-bg);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .radio-option:hover {
+            border-color: var(--primary);
+        }
+
+        .radio-option input[type="radio"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .radio-option.selected {
+            border-color: var(--primary);
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--dark);
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #ff6b81 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #00b894 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 208, 132, 0.3);
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            width: auto;
+            display: inline-flex;
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        /* Metal List */
+        .metal-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .metal-item {
+            background: var(--input-bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .metal-item:hover {
+            border-color: var(--primary);
+        }
+
+        .metal-item.editing {
+            border-color: var(--primary);
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .metal-info {
+            flex: 1;
+        }
+
+        .metal-name {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .metal-price {
+            color: var(--primary);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .metal-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* Results Card */
+        .results-card {
+            background: linear-gradient(135deg, var(--card) 0%, #2a2a50 100%);
+            border: 2px solid var(--primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .results-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .result-positive {
+            color: var(--success);
+        }
+
+        .result-negative {
+            color: var(--danger);
+        }
+
+        .result-highlight {
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(212, 175, 55, 0.05) 100%);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .highlight-label {
+            font-size: 0.9rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .highlight-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .profit-box {
+            background: linear-gradient(135deg, rgba(0, 208, 132, 0.1) 0%, rgba(0, 208, 132, 0.05) 100%);
+            border: 2px solid var(--success);
+        }
+
+        .profit-box .highlight-label {
+            color: var(--success);
+        }
+
+        .profit-box .highlight-value {
+            color: var(--success);
+        }
+
+        .percentage-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .badge-success {
+            background: rgba(0, 208, 132, 0.2);
+            color: var(--success);
+        }
+
+        .badge-danger {
+            background: rgba(255, 71, 87, 0.2);
+            color: var(--danger);
+        }
+
+        /* Analysis Section */
+        .analysis-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+
+        .analysis-title {
+            font-size: 0.95rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .cost-breakdown {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .cost-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cost-bar {
+            flex: 1;
+            height: 8px;
+            background: var(--darker);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .cost-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .cost-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            min-width: 80px;
+        }
+
+        .cost-value {
+            font-size: 0.85rem;
+            font-weight: 600;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .fee-warning {
+            background: rgba(255, 165, 2, 0.1);
+            border-left: 4px solid var(--warning);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+
+        .fee-warning strong {
+            color: var(--warning);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--success);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-weight: 600;
+            box-shadow: 0 4px 20px rgba(0, 208, 132, 0.4);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            background: var(--danger);
+            box-shadow: 0 4px 20px rgba(255, 71, 87, 0.4);
+        }
+
+        /* Edit Form Inline */
+        .edit-form {
+            display: none;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .edit-form.active {
+            display: block;
+        }
+
+        .edit-form .input-row {
+            margin-bottom: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.2rem;
+            }
+            
+            .highlight-value {
+                font-size: 1.6rem;
+            }
+
+            .nav-tab {
+                padding: 10px 12px;
+                font-size: 0.8rem;
+            }
+
+            .radio-group {
+                flex-direction: column;
+            }
+        }
+
+        /* Metal Select Info */
+        .metal-select-info {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        /* Canvas Hidden */
+        #captureCanvas {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>💎 Calculadora de Preço de Joias PRO</h1>
+        <p>Formação de preço profissional com gestão de metais</p>
+    </div>
+
+    <div class="container">
+
+        <!-- Navigation -->
+        <div class="nav-tabs">
+            <div class="nav-tab" onclick="switchTab('calculo')" id="tab-btn-calculo">
+                🧮 Cálculo
+            </div>
+            <div class="nav-tab" onclick="switchTab('metais')" id="tab-btn-metais">
+                🪙 Metais
+            </div>
+            <div class="nav-tab" onclick="switchTab('resultados')" id="tab-btn-resultados">
+                💰 Resultados
+            </div>
+        </div>
+
+        <!-- TAB 1: CÁLCULO -->
+        <div id="tab-calculo" class="tab-content">
+
+            <!-- Fundição -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🔥</span>
+                    <span class="card-title">FUNDIÇÃO</span>
+                </div>
+                <div class="form-group">
+                    <label>Valor da Fundição</label>
+                    <div class="input-group">
+                        <span class="input-prefix">R$</span>
+                        <input type="number" id="fundicao" placeholder="0,00" step="0.01" min="0">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metal -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🪙</span>
+                    <span class="card-title">METAL</span>
+                </div>
+                <div class="form-group">
+                    <label>Selecione o Metal</label>
+                    <select id="selectMetal" onchange="selecionarMetal()">
+                        <option value="">-- Selecione um metal --</option>
+                    </select>
+                    <div class="metal-select-info">Cadastre metais na aba "Metais" para começar</div>
+                </div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <label>Peso da Peça (g)</label>
+                        <input type="number" id="pesoMetal" placeholder="0,00" step="0.01" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Valor por Grama</label>
+                        <div class="input-group">
+                            <span class="input-prefix">R$</span>
+                            <input type="number" id="custoGrama" placeholder="0,00" step="0.01" min="0">
+                        </div>
+                    </div>
+                </div>
+                <!-- Total do Metal -->
+                <div class="preview-text total" id="totalMetal" style="margin-top: 10px; padding-left: 5px;"></div>
+            </div>
+
+            <!-- Pedras -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">💎</span>
+                    <span class="card-title">PEDRAS</span>
+                </div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <label>Quantidade</label>
+                        <input type="number" id="qtdPedras" placeholder="0" step="1" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Valor Unitário</label>
+                        <div class="input-group">
+                            <span class="input-prefix">R$</span>
+                            <input type="number" id="valorUnitarioPedra" placeholder="0,00" step="0.01" min="0">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mão de Obra -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">⏱️</span>
+                    <span class="card-title">MÃO DE OBRA</span>
+                </div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <label>Tempo (minutos)</label>
+                        <input type="number" id="tempoTrabalho" placeholder="0" step="1" min="0">
+                        <!-- Conversão para formato Xh Ymin -->
+                        <div class="preview-text" id="conversaoHoras"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Valor por Hora</label>
+                        <div class="input-group">
+                            <span class="input-prefix">R$</span>
+                            <input type="number" id="valorHora" placeholder="0,00" step="0.01" min="0">
+                        </div>
+                    </div>
+                </div>
+                <!-- Total da Mão de Obra -->
+                <div class="preview-text total" id="totalMaoObra" style="margin-top: 10px; padding-left: 5px;"></div>
+            </div>
+
+            <!-- Outros Custos -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">⚙️</span>
+                    <span class="card-title">OUTROS CUSTOS</span>
+                </div>
+                
+                <div class="radio-group">
+                    <label class="radio-option selected" onclick="selecionarTipoOutros('valor')">
+                        <input type="radio" name="tipoOutros" value="valor" checked onchange="atualizarPreviewOutros()">
+                        <span>Valor fixo (R$)</span>
+                    </label>
+                    <label class="radio-option" onclick="selecionarTipoOutros('percentual')">
+                        <input type="radio" name="tipoOutros" value="percentual" onchange="atualizarPreviewOutros()">
+                        <span>Percentual (%)</span>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label id="labelOutros">Valor do Custo</label>
+                    <div class="input-group">
+                        <span class="input-prefix" id="prefixOutros">R$</span>
+                        <input type="number" id="outrosCustos" placeholder="0,00" step="0.01" min="0">
+                        <span class="input-suffix" id="suffixOutros" style="display: none;">%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Markup e Taxas -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">📈</span>
+                    <span class="card-title">MARKUP E TAXAS</span>
+                </div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <label>Markup (%)</label>
+                        <div class="input-group">
+                            <input type="number" id="markup" placeholder="100" step="1" min="0" value="100">
+                            <span class="input-suffix">%</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Taxa do Cartão (%)</label>
+                        <div class="input-group">
+                            <input type="number" id="taxaCartao" placeholder="0" step="0.1" min="0" max="100" value="0">
+                            <span class="input-suffix">%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botões -->
+            <button class="btn btn-danger" onclick="limparTudo()">
+                🗑️ Limpar Tudo
+            </button>
+
+        </div>
+
+        <!-- TAB 2: METAIS -->
+        <div id="tab-metais" class="tab-content">
+
+            <!-- Formulário de Cadastro -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">➕</span>
+                    <span class="card-title">CADASTRAR NOVO METAL</span>
+                </div>
+                
+                <div class="form-group">
+                    <label>Nome do Metal</label>
+                    <input type="text" id="novoMetalNome" placeholder="Ex: Ouro 18K, Prata 950...">
+                </div>
+                
+                <div class="form-group">
+                    <label>Valor por Grama (R$)</label>
+                    <div class="input-group">
+                        <span class="input-prefix">R$</span>
+                        <input type="number" id="novoMetalValor" placeholder="0,00" step="0.01" min="0">
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" onclick="adicionarMetal()">
+                    ➕ Adicionar Metal
+                </button>
+            </div>
+
+            <!-- Lista de Metais -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">📋</span>
+                    <span class="card-title">METAIS CADASTRADOS</span>
+                </div>
+                
+                <div id="listaMetais" class="metal-list">
+                    <!-- Preenchido via JavaScript -->
+                </div>
+                
+                <div id="emptyMetais" class="empty-state">
+                    <div class="empty-state-icon">🪙</div>
+                    <p>Nenhum metal cadastrado</p>
+                    <p style="font-size: 0.8rem; margin-top: 5px;">Adicione metais para começar</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TAB 3: RESULTADOS -->
+        <div id="tab-resultados" class="tab-content">
+
+            <div class="card results-card" id="resultsCaptureArea">
+                <div class="card-header">
+                    <span class="card-icon">📊</span>
+                    <span class="card-title">RESULTADOS DO CÁLCULO</span>
+                </div>
+
+                <!-- Breakdown de Custos -->
+                <div class="result-item">
+                    <span class="result-label">🔥 Fundição</span>
+                    <span class="result-value" id="resFundicao">R$ 0,00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">🪙 Metal</span>
+                    <span class="result-value" id="resMetal">R$ 0,00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">💎 Pedras</span>
+                    <span class="result-value" id="resPedras">R$ 0,00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">⏱️ Mão de Obra</span>
+                    <span class="result-value" id="resMaoObra">R$ 0,00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">⚙️ Outros</span>
+                    <span class="result-value" id="resOutros">R$ 0,00</span>
+                </div>
+
+                <div style="border-top: 2px solid var(--primary); margin: 15px 0;"></div>
+
+                <div class="result-item">
+                    <span class="result-label" style="color: var(--text); font-weight: 600;">💰 CUSTO TOTAL</span>
+                    <span class="result-value result-highlight" id="resCustoTotal">R$ 0,00</span>
+                </div>
+
+                <!-- Preço de Venda -->
+                <div class="highlight-box">
+                    <div class="highlight-label">💵 PREÇO DE VENDA</div>
+                    <div class="highlight-value" id="resPrecoVenda">R$ 0,00</div>
+                </div>
+
+                <!-- Taxa do Cartão -->
+                <div class="result-item" style="margin-top: 15px;">
+                    <span class="result-label">💳 Taxa do Cartão</span>
+                    <span class="result-value result-negative" id="resTaxaCartao">R$ 0,00</span>
+                </div>
+
+                <div class="result-item">
+                    <span class="result-label">📉 Valor Líquido</span>
+                    <span class="result-value" id="resValorLiquido">R$ 0,00</span>
+                </div>
+
+                <!-- Lucro Real -->
+                <div class="highlight-box profit-box">
+                    <div class="highlight-label">✅ LUCRO REAL</div>
+                    <div class="highlight-value" id="resLucro">R$ 0,00</div>
+                    <span class="percentage-badge badge-success" id="resLucroPercentual">0%</span>
+                </div>
+
+                <!-- Alerta de Taxa -->
+                <div class="fee-warning" id="feeWarning" style="display: none;">
+                    <strong>⚠️ Atenção:</strong> Você perde <span id="perdaTaxaValor">R$ 0,00</span> com a taxa da maquininha!
+                </div>
+
+                <!-- Análise de Composição -->
+                <div class="analysis-section">
+                    <div class="analysis-title">📊 Composição dos Custos</div>
+                    <div class="cost-breakdown" id="costBreakdown">
+                        <div style="color: var(--text-muted); text-align: center; padding: 20px;">
+                            Faça um cálculo para ver a análise
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Análise de Rentabilidade -->
+                <div class="analysis-section">
+                    <div class="analysis-title">📈 Rentabilidade</div>
+                    <div class="result-item">
+                        <span class="result-label">Margem sobre Custo</span>
+                        <span class="result-value" id="resMargemCusto">0%</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Markup Aplicado</span>
+                        <span class="result-value" id="resMarkupAplicado">0%</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Botão Salvar como Imagem -->
+            <button class="btn btn-success" onclick="salvarComoImagem()">
+                📷 Salvar como Imagem
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">💾 Salvo com sucesso!</div>
+
+    <!-- Canvas Hidden -->
+    <canvas id="captureCanvas"></canvas>
+
+    <script>
+        // ==========================================
+        // CONFIGURAÇÃO E ESTADO
+        // ==========================================
+        
+        const STORAGE_KEYS = {
+            metais: 'joias_metal_list',
+            calculo: 'joias_calculo_data'
+        };
+
+        let metais = [];
+        let metalEditando = null;
+        let tipoOutrosAtual = 'valor';
+        let isInitialized = false;
+
+        // ==========================================
+        // UTILITÁRIOS
+        // ==========================================
+
+        /**
+         * Formata número para moeda brasileira
+         * @param {number} value - Valor a formatar
+         * @returns {string} Valor formatado em R$
+         */
+        const formatMoney = (value) => {
+            const num = parseFloat(value) || 0;
+            return 'R$ ' + num.toLocaleString('pt-BR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        };
+
+        /**
+         * Converte string/number para número válido
+         * @param {*} value - Valor a converter
+         * @returns {number} Número válido ou 0
+         */
+        const parseNumber = (value) => {
+            if (value === '' || value === null || value === undefined || isNaN(value)) {
+                return 0;
+            }
+            const num = parseFloat(value);
+            return isNaN(num) ? 0 : num;
+        };
+
+        const generateId = () => {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        };
+
+        const showToast = (message, isError = false) => {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show' + (isError ? ' error' : '');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        };
+
+        // ==========================================
+        // NAVEGAÇÃO ENTRE ABAS
+        // ==========================================
+
+        function switchTab(tabName) {
+            // Atualizar tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById('tab-btn-' + tabName).classList.add('active');
+
+            // Atualizar conteúdo
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById('tab-' + tabName).classList.add('active');
+
+            // Se for resultados, recalcular
+            if (tabName === 'resultados') {
+                calcular();
+            }
+        }
+
+        // ==========================================
+        // GERENCIAMENTO DE METAIS
+        // ==========================================
+
+        function carregarMetais() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEYS.metais);
+                if (stored) {
+                    metais = JSON.parse(stored);
+                } else {
+                    metais = []; // Iniciar vazio - sem metais padrão
+                }
+            } catch (e) {
+                console.error('Erro ao carregar metais:', e);
+                metais = [];
+            }
+            renderizarListaMetais();
+            atualizarSelectMetais();
+        }
+
+        function salvarMetais() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.metais, JSON.stringify(metais));
+            } catch (e) {
+                console.error('Erro ao salvar metais:', e);
+            }
+        }
+
+        function adicionarMetal() {
+            const nomeInput = document.getElementById('novoMetalNome');
+            const valorInput = document.getElementById('novoMetalValor');
+            
+            const nome = nomeInput.value.trim();
+            const valor = parseNumber(valorInput.value);
+
+            if (!nome) {
+                showToast('❌ Digite o nome do metal', true);
+                return;
+            }
+
+            if (valor <= 0) {
+                showToast('❌ Digite um valor válido', true);
+                return;
+            }
+
+            const novoMetal = {
+                id: generateId(),
+                nome: nome,
+                valor: valor
+            };
+
+            metais.push(novoMetal);
+            salvarMetais();
+            
+            // Limpar inputs
+            nomeInput.value = '';
+            valorInput.value = '';
+            
+            renderizarListaMetais();
+            atualizarSelectMetais();
+            showToast('✅ Metal adicionado!');
+        }
+
+        function renderizarListaMetais() {
+            const container = document.getElementById('listaMetais');
+            const emptyState = document.getElementById('emptyMetais');
+
+            if (metais.length === 0) {
+                container.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            
+            container.innerHTML = metais.map(metal => `
+                <div class="metal-item ${metalEditando === metal.id ? 'editing' : ''}" id="metal-${metal.id}">
+                    <div class="metal-info">
+                        <div class="metal-name">${escapeHtml(metal.nome)}</div>
+                        <div class="metal-price">${formatMoney(metal.valor)}/g</div>
+                    </div>
+                    <div class="metal-actions">
+                        <button class="btn btn-secondary btn-icon" onclick="iniciarEdicao('${metal.id}')" title="Editar">
+                            ✏️
+                        </button>
+                        <button class="btn btn-danger btn-icon" onclick="excluirMetal('${metal.id}')" title="Excluir">
+                            🗑️
+                        </button>
+                    </div>
+                </div>
+                <div class="edit-form ${metalEditando === metal.id ? 'active' : ''}" id="edit-form-${metal.id}">
+                    <div class="input-row">
+                        <input type="text" id="edit-nome-${metal.id}" value="${escapeHtml(metal.nome)}" placeholder="Nome">
+                        <div class="input-group">
+                            <span class="input-prefix">R$</span>
+                            <input type="number" id="edit-valor-${metal.id}" value="${metal.valor.toFixed(2)}" placeholder="Valor" step="0.01">
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button class="btn btn-primary btn-small" onclick="salvarEdicao('${metal.id}')" style="flex: 1;">
+                            💾 Salvar
+                        </button>
+                        <button class="btn btn-secondary btn-small" onclick="cancelarEdicao()" style="flex: 1;">
+                            ❌ Cancelar
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function atualizarSelectMetais() {
+            const select = document.getElementById('selectMetal');
+            const valorAtual = select.value;
+            
+            select.innerHTML = '<option value="">-- Selecione um metal --</option>';
+            
+            metais.forEach(metal => {
+                const option = document.createElement('option');
+                option.value = metal.id;
+                option.textContent = `${metal.nome} (${formatMoney(metal.valor)}/g)`;
+                select.appendChild(option);
+            });
+
+            // Restaurar seleção se ainda existir
+            if (valorAtual && metais.find(m => m.id === valorAtual)) {
+                select.value = valorAtual;
+            }
+        }
+
+        function selecionarMetal() {
+            const select = document.getElementById('selectMetal');
+            const custoGramaInput = document.getElementById('custoGrama');
+            
+            const metalId = select.value;
+            if (!metalId) {
+                custoGramaInput.value = '';
+                atualizarTotalMetal();
+                calcular();
+                return;
+            }
+
+            const metal = metais.find(m => m.id === metalId);
+            if (metal) {
+                custoGramaInput.value = metal.valor.toFixed(2);
+                atualizarTotalMetal();
+                calcular();
+            }
+        }
+
+        function iniciarEdicao(id) {
+            metalEditando = id;
+            renderizarListaMetais();
+        }
+
+        function cancelarEdicao() {
+            metalEditando = null;
+            renderizarListaMetais();
+        }
+
+        function salvarEdicao(id) {
+            const nomeInput = document.getElementById(`edit-nome-${id}`);
+            const valorInput = document.getElementById(`edit-valor-${id}`);
+            
+            const nome = nomeInput.value.trim();
+            const valor = parseNumber(valorInput.value);
+
+            if (!nome) {
+                showToast('❌ Digite o nome do metal', true);
+                return;
+            }
+
+            if (valor <= 0) {
+                showToast('❌ Digite um valor válido', true);
+                return;
+            }
+
+            const index = metais.findIndex(m => m.id === id);
+            if (index !== -1) {
+                metais[index].nome = nome;
+                metais[index].valor = valor;
+                salvarMetais();
+                metalEditando = null;
+                renderizarListaMetais();
+                atualizarSelectMetais();
+                showToast('✅ Metal atualizado!');
+            }
+        }
+
+        function excluirMetal(id) {
+            if (confirm('Tem certeza que deseja excluir este metal?')) {
+                metais = metais.filter(m => m.id !== id);
+                salvarMetais();
+                renderizarListaMetais();
+                atualizarSelectMetais();
+                
+                // Limpar seleção se era o metal selecionado
+                const select = document.getElementById('selectMetal');
+                if (select.value === id) {
+                    select.value = '';
+                    document.getElementById('custoGrama').value = '';
+                    atualizarTotalMetal();
+                }
+                
+                showToast('🗑️ Metal removido');
+            }
+        }
+
+        // ==========================================
+        // ATUALIZAÇÃO DE PRÉVIAS EM TEMPO REAL
+        // ==========================================
+
+        /**
+         * Atualiza o total do metal exibido abaixo dos inputs
+         */
+        function atualizarTotalMetal() {
+            const peso = parseNumber(document.getElementById('pesoMetal').value);
+            const valor = parseNumber(document.getElementById('custoGrama').value);
+            const totalEl = document.getElementById('totalMetal');
+            
+            if (peso > 0 && valor > 0) {
+                const total = peso * valor;
+                totalEl.textContent = `Total do metal: ${formatMoney(total)}`;
+            } else {
+                totalEl.textContent = '';
+            }
+        }
+
+        /**
+         * Atualiza a conversão de minutos para formato Xh Ymin e total da mão de obra
+         */
+        function atualizarMaoObraPreview() {
+            const minutos = parseNumber(document.getElementById('tempoTrabalho').value);
+            const valorHora = parseNumber(document.getElementById('valorHora').value);
+            const conversaoEl = document.getElementById('conversaoHoras');
+            const totalEl = document.getElementById('totalMaoObra');
+            
+            // Conversão para formato Xh Ymin
+            const horas = Math.floor(minutos / 60);
+            const minutosRestantes = minutos % 60;
+            conversaoEl.textContent = `Tempo equivalente: ${horas}h ${minutosRestantes}min`;
+            
+            // Total da mão de obra
+            if (minutos > 0 && valorHora > 0) {
+                const total = (minutos / 60) * valorHora;
+                totalEl.textContent = `Total da mão de obra: ${formatMoney(total)}`;
+            } else {
+                totalEl.textContent = '';
+            }
+        }
+
+        function selecionarTipoOutros(tipo) {
+            tipoOutrosAtual = tipo;
+            
+            // Atualizar visual dos radio buttons
+            document.querySelectorAll('.radio-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            
+            // Atualizar labels e inputs
+            const label = document.getElementById('labelOutros');
+            const prefix = document.getElementById('prefixOutros');
+            const suffix = document.getElementById('suffixOutros');
+            const input = document.getElementById('outrosCustos');
+            
+            if (tipo === 'valor') {
+                label.textContent = 'Valor do Custo';
+                prefix.style.display = 'block';
+                suffix.style.display = 'none';
+                input.style.paddingLeft = '42px';
+                input.style.paddingRight = '16px';
+            } else {
+                label.textContent = 'Percentual sobre custo parcial';
+                prefix.style.display = 'none';
+                suffix.style.display = 'block';
+                input.style.paddingLeft = '16px';
+                input.style.paddingRight = '42px';
+            }
+            
+            calcular();
+        }
+
+        // ==========================================
+        // CÁLCULOS PRINCIPAIS
+        // ==========================================
+
+        function calcular() {
+            // Obter valores com tratamento de NaN
+            const fundicao = parseNumber(document.getElementById('fundicao').value);
+            const pesoMetal = parseNumber(document.getElementById('pesoMetal').value);
+            const custoGrama = parseNumber(document.getElementById('custoGrama').value);
+            const qtdPedras = parseNumber(document.getElementById('qtdPedras').value);
+            const valorUnitarioPedra = parseNumber(document.getElementById('valorUnitarioPedra').value);
+            const minutos = parseNumber(document.getElementById('tempoTrabalho').value);
+            const valorHora = parseNumber(document.getElementById('valorHora').value);
+            const outrosValor = parseNumber(document.getElementById('outrosCustos').value);
+            const markup = parseNumber(document.getElementById('markup').value);
+            const taxaCartao = parseNumber(document.getElementById('taxaCartao').value);
+
+            // Cálculos dos custos base
+            const custoMetal = pesoMetal * custoGrama;
+            const totalPedras = qtdPedras * valorUnitarioPedra;
+            const custoMaoObra = (minutos / 60) * valorHora;
+            
+            // Custo parcial (antes de outros custos)
+            const custoParcial = fundicao + custoMetal + totalPedras + custoMaoObra;
+            
+            // Cálculo de outros custos
+            let outrosCustos = 0;
+            if (tipoOutrosAtual === 'valor') {
+                outrosCustos = outrosValor;
+            } else {
+                outrosCustos = custoParcial * (outrosValor / 100);
+            }
+            
+            // Custo total
+            const custoTotal = custoParcial + outrosCustos;
+            
+            // Preço de venda
+            const precoVenda = custoTotal + (custoTotal * markup / 100);
+            
+            // Taxa do cartão
+            const taxaCartaoValor = precoVenda * (taxaCartao / 100);
+            const valorLiquido = precoVenda - taxaCartaoValor;
+            
+            // Lucro
+            const lucro = valorLiquido - custoTotal;
+            const lucroPercentual = custoTotal > 0 ? (lucro / custoTotal) * 100 : 0;
+            const margemCusto = custoTotal > 0 ? ((precoVenda - custoTotal) / custoTotal) * 100 : 0;
+
+            // Atualizar resultados na UI
+            document.getElementById('resFundicao').textContent = formatMoney(fundicao);
+            document.getElementById('resMetal').textContent = formatMoney(custoMetal);
+            document.getElementById('resPedras').textContent = formatMoney(totalPedras);
+            document.getElementById('resMaoObra').textContent = formatMoney(custoMaoObra);
+            document.getElementById('resOutros').textContent = formatMoney(outrosCustos);
+            document.getElementById('resCustoTotal').textContent = formatMoney(custoTotal);
+            document.getElementById('resPrecoVenda').textContent = formatMoney(precoVenda);
+            document.getElementById('resTaxaCartao').textContent = '-' + formatMoney(taxaCartaoValor);
+            document.getElementById('resValorLiquido').textContent = formatMoney(valorLiquido);
+            document.getElementById('resLucro').textContent = formatMoney(lucro);
+            document.getElementById('resLucroPercentual').textContent = lucroPercentual.toFixed(1) + '%';
+            document.getElementById('perdaTaxaValor').textContent = formatMoney(taxaCartaoValor);
+            document.getElementById('resMargemCusto').textContent = margemCusto.toFixed(1) + '%';
+            document.getElementById('resMarkupAplicado').textContent = markup + '%';
+
+            // Cor do lucro
+            const lucroEl = document.getElementById('resLucro');
+            const lucroBadge = document.getElementById('resLucroPercentual');
+            if (lucro >= 0) {
+                lucroEl.style.color = 'var(--success)';
+                lucroBadge.className = 'percentage-badge badge-success';
+            } else {
+                lucroEl.style.color = 'var(--danger)';
+                lucroBadge.className = 'percentage-badge badge-danger';
+            }
+
+            // Mostrar aviso de taxa
+            const feeWarning = document.getElementById('feeWarning');
+            if (taxaCartaoValor > 0) {
+                feeWarning.style.display = 'block';
+            } else {
+                feeWarning.style.display = 'none';
+            }
+
+            // Atualizar breakdown
+            atualizarBreakdown(fundicao, custoMetal, totalPedras, custoMaoObra, outrosCustos, custoTotal);
+
+            return { custoTotal, precoVenda, lucro };
+        }
+
+        function atualizarBreakdown(fundicao, metal, pedras, maoObra, outros, total) {
+            const container = document.getElementById('costBreakdown');
+            
+            if (total === 0) {
+                container.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 20px;">Faça um cálculo para ver a análise</div>';
+                return;
+            }
+
+            const custos = [
+                { nome: 'Fundição', valor: fundicao, cor: '#ff6b6b' },
+                { nome: 'Metal', valor: metal, cor: '#ffd93d' },
+                { nome: 'Pedras', valor: pedras, cor: '#6bcf7f' },
+                { nome: 'Mão de Obra', valor: maoObra, cor: '#4d96ff' },
+                { nome: 'Outros', valor: outros, cor: '#9b59b6' }
+            ];
+
+            let html = '';
+            custos.forEach(custo => {
+                const percentual = total > 0 ? (custo.valor / total) * 100 : 0;
+                if (custo.valor > 0) {
+                    html += `
+                        <div class="cost-item">
+                            <span class="cost-label">${custo.nome}</span>
+                            <div class="cost-bar">
+                                <div class="cost-fill" style="width: ${percentual}%; background: ${custo.cor};"></div>
+                            </div>
+                            <span class="cost-value">${percentual.toFixed(1)}%</span>
+                        </div>
+                    `;
+                }
+            });
+            container.innerHTML = html;
+        }
+
+        // ==========================================
+        // SALVAR COMO IMAGEM (CANVAS)
+        // ==========================================
+
+        function salvarComoImagem() {
+            const canvas = document.getElementById('captureCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Configurar dimensões do canvas
+            const width = 600;
+            const height = 800;
+            canvas.width = width * 2; // Retina
+            canvas.height = height * 2;
+            canvas.style.width = width + 'px';
+            canvas.style.height = height + 'px';
+            
+            // Escala para alta resolução
+            ctx.scale(2, 2);
+            
+            // Fundo
+            ctx.fillStyle = '#252545';
+            ctx.fillRect(0, 0, width, height);
+            
+            // Borda superior dourada
+            ctx.fillStyle = '#d4af37';
+            ctx.fillRect(0, 0, width, 6);
+            
+            // Header
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 24px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('💎 Calculadora de Preço de Joias PRO', width / 2, 50);
+            
+            ctx.fillStyle = '#a0a0b0';
+            ctx.font = '14px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillText('Resultado do Cálculo', width / 2, 75);
+            
+            // Data e hora
+            const agora = new Date();
+            const dataStr = agora.toLocaleString('pt-BR');
+            ctx.fillText(dataStr, width / 2, 95);
+            
+            let y = 140;
+            
+            // Função para desenhar linha de resultado
+            function drawLine(label, value, isHighlight = false, isNegative = false) {
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#a0a0b0';
+                ctx.font = '16px -apple-system, BlinkMacSystemFont, sans-serif';
+                ctx.fillText(label, 40, y);
+                
+                ctx.textAlign = 'right';
+                if (isHighlight) {
+                    ctx.fillStyle = '#d4af37';
+                    ctx.font = 'bold 20px -apple-system, BlinkMacSystemFont, sans-serif';
+                } else if (isNegative) {
+                    ctx.fillStyle = '#ff4757';
+                    ctx.font = 'bold 16px -apple-system, BlinkMacSystemFont, sans-serif';
+                } else {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 16px -apple-system, BlinkMacSystemFont, sans-serif';
+                }
+                ctx.fillText(value, width - 40, y);
+                y += 35;
+            }
+            
+            // Linha divisória
+            function drawDivider() {
+                ctx.strokeStyle = '#3a3a5a';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(40, y - 10);
+                ctx.lineTo(width - 40, y - 10);
+                ctx.stroke();
+                y += 10;
+            }
+            
+            // Obter valores atuais
+            const fundicao = document.getElementById('resFundicao').textContent;
+            const metal = document.getElementById('resMetal').textContent;
+            const pedras = document.getElementById('resPedras').textContent;
+            const maoObra = document.getElementById('resMaoObra').textContent;
+            const outros = document.getElementById('resOutros').textContent;
+            const custoTotal = document.getElementById('resCustoTotal').textContent;
+            const precoVenda = document.getElementById('resPrecoVenda').textContent;
+            const taxaCartao = document.getElementById('resTaxaCartao').textContent;
+            const valorLiquido = document.getElementById('resValorLiquido').textContent;
+            const lucro = document.getElementById('resLucro').textContent;
+            const lucroPerc = document.getElementById('resLucroPercentual').textContent;
+            
+            // Desenhar resultados
+            drawLine('🔥 Fundição', fundicao);
+            drawLine('🪙 Metal', metal);
+            drawLine('💎 Pedras', pedras);
+            drawLine('⏱️ Mão de Obra', maoObra);
+            drawLine('⚙️ Outros', outros);
+            drawDivider();
+            drawLine('💰 CUSTO TOTAL', custoTotal, true);
+            y += 20;
+            
+            // Box Preço de Venda
+            ctx.fillStyle = 'rgba(212, 175, 55, 0.1)';
+            ctx.strokeStyle = '#d4af37';
+            ctx.lineWidth = 2;
+            ctx.fillRect(40, y - 25, width - 80, 70);
+            ctx.strokeRect(40, y - 25, width - 80, 70);
+            
+            ctx.fillStyle = '#d4af37';
+            ctx.font = '14px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('💵 PREÇO DE VENDA', width / 2, y);
+            
+            ctx.fillStyle = '#d4af37';
+            ctx.font = 'bold 32px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillText(precoVenda, width / 2, y + 35);
+            
+            y += 80;
+            
+            drawLine('💳 Taxa do Cartão', taxaCartao, false, true);
+            drawLine('📉 Valor Líquido', valorLiquido);
+            y += 10;
+            
+            // Box Lucro
+            const lucroNum = parseFloat(lucro.replace(/[^0-9,-]/g, '').replace(',', '.')) || 0;
+            const isLucroPositivo = lucroNum >= 0;
+            
+            ctx.fillStyle = isLucroPositivo ? 'rgba(0, 208, 132, 0.1)' : 'rgba(255, 71, 87, 0.1)';
+            ctx.strokeStyle = isLucroPositivo ? '#00d084' : '#ff4757';
+            ctx.fillRect(40, y - 25, width - 80, 70);
+            ctx.strokeRect(40, y - 25, width - 80, 70);
+            
+            ctx.fillStyle = isLucroPositivo ? '#00d084' : '#ff4757';
+            ctx.font = '14px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillText('✅ LUCRO REAL', width / 2, y);
+            
+            ctx.font = 'bold 32px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillText(lucro + ' (' + lucroPerc + ')', width / 2, y + 35);
+            
+            // Footer
+            ctx.fillStyle = '#a0a0b0';
+            ctx.font = '12px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillText('Calculadora de Preço de Joias PRO', width / 2, height - 20);
+            
+            // Download
+            const link = document.createElement('a');
+            const timestamp = agora.getFullYear() + 
+                             String(agora.getMonth() + 1).padStart(2, '0') + 
+                             String(agora.getDate()).padStart(2, '0') + '-' +
+                             String(agora.getHours()).padStart(2, '0') + 
+                             String(agora.getMinutes()).padStart(2, '0');
+            link.download = `calculo-joia-${timestamp}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            
+            showToast('📷 Imagem salva!');
+        }
+
+        // ==========================================
+        // PERSISTÊNCIA DE DADOS (LOCALSTORAGE)
+        // ==========================================
+
+        /**
+         * Salva todos os dados do cálculo no localStorage
+         */
+        function salvarDadosCalculo() {
+            try {
+                const dados = {
+                    fundicao: document.getElementById('fundicao').value,
+                    selectMetal: document.getElementById('selectMetal').value,
+                    pesoMetal: document.getElementById('pesoMetal').value,
+                    custoGrama: document.getElementById('custoGrama').value,
+                    qtdPedras: document.getElementById('qtdPedras').value,
+                    valorUnitarioPedra: document.getElementById('valorUnitarioPedra').value,
+                    tempoTrabalho: document.getElementById('tempoTrabalho').value,
+                    valorHora: document.getElementById('valorHora').value,
+                    outrosCustos: document.getElementById('outrosCustos').value,
+                    tipoOutros: tipoOutrosAtual,
+                    markup: document.getElementById('markup').value,
+                    taxaCartao: document.getElementById('taxaCartao').value
+                };
+                localStorage.setItem(STORAGE_KEYS.calculo, JSON.stringify(dados));
+            } catch (e) {
+                console.error('Erro ao salvar dados:', e);
+            }
+        }
+
+        /**
+         * Carrega dados do cálculo do localStorage
+         */
+        function carregarDadosCalculo() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEYS.calculo);
+                if (stored) {
+                    const dados = JSON.parse(stored);
+                    
+                    // Restaurar valores dos inputs
+                    Object.keys(dados).forEach(key => {
+                        if (key === 'tipoOutros') {
+                            // Restaurar tipo de outros custos
+                            tipoOutrosAtual = dados[key] || 'valor';
+                            const radio = document.querySelector(`input[name="tipoOutros"][value="${tipoOutrosAtual}"]`);
+                            if (radio) {
+                                radio.checked = true;
+                                // Atualizar visual
+                                document.querySelectorAll('.radio-option').forEach(opt => {
+                                    opt.classList.remove('selected');
+                                });
+                                radio.closest('.radio-option').classList.add('selected');
+                                
+                                // Atualizar labels
+                                const label = document.getElementById('labelOutros');
+                                const prefix = document.getElementById('prefixOutros');
+                                const suffix = document.getElementById('suffixOutros');
+                                const input = document.getElementById('outrosCustos');
+                                
+                                if (tipoOutrosAtual === 'valor') {
+                                    label.textContent = 'Valor do Custo';
+                                    prefix.style.display = 'block';
+                                    suffix.style.display = 'none';
+                                    input.style.paddingLeft = '42px';
+                                    input.style.paddingRight = '16px';
+                                } else {
+                                    label.textContent = 'Percentual sobre custo parcial';
+                                    prefix.style.display = 'none';
+                                    suffix.style.display = 'block';
+                                    input.style.paddingLeft = '16px';
+                                    input.style.paddingRight = '42px';
+                                }
+                            }
+                        } else {
+                            const element = document.getElementById(key);
+                            if (element && dados[key] !== undefined) {
+                                element.value = dados[key];
+                            }
+                        }
+                    });
+                }
+            } catch (e) {
+                console.error('Erro ao carregar dados:', e);
+            }
+        }
+
+        function limparTudo() {
+            if (!confirm('Tem certeza que deseja limpar todos os campos de cálculo?')) {
+                return;
+            }
+
+            // Limpar inputs de cálculo
+            const inputs = ['fundicao', 'pesoMetal', 'custoGrama', 'qtdPedras', 
+                          'valorUnitarioPedra', 'tempoTrabalho', 'valorHora', 
+                          'outrosCustos', 'selectMetal'];
+            
+            inputs.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) element.value = '';
+            });
+
+            // Resetar valores padrão
+            document.getElementById('markup').value = '100';
+            document.getElementById('taxaCartao').value = '0';
+
+            // Resetar tipo de outros para valor
+            tipoOutrosAtual = 'valor';
+            document.querySelector('input[name="tipoOutros"][value="valor"]').checked = true;
+            document.querySelectorAll('.radio-option').forEach(opt => opt.classList.remove('selected'));
+            document.querySelector('.radio-option').classList.add('selected');
+            
+            // Resetar labels
+            document.getElementById('labelOutros').textContent = 'Valor do Custo';
+            document.getElementById('prefixOutros').style.display = 'block';
+            document.getElementById('suffixOutros').style.display = 'none';
+            const inputOutros = document.getElementById('outrosCustos');
+            inputOutros.style.paddingLeft = '42px';
+            inputOutros.style.paddingRight = '16px';
+
+            // Limpar localStorage de cálculo
+            try {
+                localStorage.removeItem(STORAGE_KEYS.calculo);
+            } catch (e) {
+                console.error('Erro ao limpar dados:', e);
+            }
+            
+            // Limpar prévias visuais
+            document.getElementById('totalMetal').textContent = '';
+            document.getElementById('conversaoHoras').textContent = '';
+            document.getElementById('totalMaoObra').textContent = '';
+            
+            // Recalcular
+            calcular();
+            
+            showToast('🗑️ Campos limpos!');
+        }
+
+        // ==========================================
+        // INICIALIZAÇÃO
+        // ==========================================
+
+        function init() {
+            if (isInitialized) return;
+            isInitialized = true;
+
+            // Carregar metais (inicia vazio)
+            carregarMetais();
+            
+            // Carregar dados de cálculo
+            carregarDadosCalculo();
+            
+            // Iniciar na aba Cálculo (garantia via JavaScript)
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById('tab-btn-calculo').classList.add('active');
+            document.getElementById('tab-calculo').classList.add('active');
+            
+            // Adicionar listeners para Metal (prévia em tempo real)
+            document.getElementById('pesoMetal').addEventListener('input', () => {
+                atualizarTotalMetal();
+                calcular();
+                salvarDadosCalculo();
+            });
+            
+            document.getElementById('custoGrama').addEventListener('input', () => {
+                atualizarTotalMetal();
+                calcular();
+                salvarDadosCalculo();
+            });
+            
+            // Listeners para Pedras
+            document.getElementById('qtdPedras').addEventListener('input', () => {
+                calcular();
+                salvarDadosCalculo();
+            });
+            
+            document.getElementById('valorUnitarioPedra').addEventListener('input', () => {
+                calcular();
+                salvarDadosCalculo();
+            });
+            
+            // Listeners para Mão de Obra (prévia em tempo real)
+            document.getElementById('tempoTrabalho').addEventListener('input', () => {
+                atualizarMaoObraPreview();
+                calcular();
+                salvarDadosCalculo();
+            });
+            
+            document.getElementById('valorHora').addEventListener('input', () => {
+                atualizarMaoObraPreview();
+                calcular();
+                salvarDadosCalculo();
+            });
+            
+            // Listener para Outros
+            document.getElementById('outrosCustos').addEventListener('input', () => {
+                calcular();
+                salvarDadosCalculo();
+            });
+            
+            // Listeners para outros campos
+            const otherInputs = ['fundicao', 'markup', 'taxaCartao'];
+            otherInputs.forEach(id => {
+                document.getElementById(id).addEventListener('input', () => {
+                    calcular();
+                    salvarDadosCalculo();
+                });
+            });
+            
+            // Atualizar prévias iniciais
+            atualizarTotalMetal();
+            atualizarMaoObraPreview();
+            
+            // Calcular inicial
+            calcular();
+        }
+
+        // Iniciar app quando DOM estiver pronto
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+
+</body>
+</html>
